@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon Parc</title>
+<meta name="claude:search" content="Clickable prototype of Mon Parc, a phone app that shows which campus car parks are free, limited or full. A navy splash screen, a campus map with coloured P markers, a car park detail sheet with occupancy and directions, a list of car parks, a parking session timer, notifications and settings. Looks like an iPhone app in a phone frame; all data is sample data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday product: a shipped iPhone app, matching the team's Mon Parc mock-up
+   IDEA a parking sign: navy panel, white P, traffic-light status dots
+   PICTURE the campus map with green, amber and red P markers
+   COLOUR navy #1d3461 leads, white ground, status green #2e9e4f, amber #f2b230, red #d9433b
+   TYPE Figtree, 800 for headings and big numbers
+   LAYOUT desktop: phone frame centred on navy with the logo; phone: the app fills the screen */
+:root{color-scheme:light;--navy:#1d3461;--navy2:#142647;--ink:#111827;--mut:#6b7280;--line:#e6e8ee;--soft:#f3f5f9;--ok:#2e9e4f;--mid:#f2b230;--full:#d9433b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;font:16px/1.45 Figtree,system-ui,-apple-system,sans-serif;color:var(--ink);background:radial-gradient(circle at 30% 20%,#2b4a85,#142647 70%);overflow-x:clip}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text-align:inherit}
+button:focus-visible{outline:3px solid #8db3ff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="logo" viewBox="0 0 120 90"><rect x="6" y="6" width="70" height="66" rx="14" fill="none" stroke="currentColor" stroke-width="7"/><path d="M24 60V20h17c9 0 15 5.5 15 13s-6 13-15 13h-8v14z" fill="currentColor"/><path d="M33 27v12h7c4 0 6.5-2.4 6.5-6s-2.5-6-6.5-6z" fill="var(--logo-bg,#1d3461)"/><path d="M44 74l6-14c1.4-3 3.6-4.5 7-4.5h22c3.4 0 5.6 1.5 7 4.5l6 14v12h-9v-5H59v5h-9z" fill="currentColor" stroke="var(--logo-bg,#1d3461)" stroke-width="3"/><path d="M56 70l3.5-8.5h25L88 70z" fill="var(--logo-bg,#1d3461)"/><circle cx="58" cy="76" r="3" fill="var(--logo-bg,#1d3461)"/><circle cx="86" cy="76" r="3" fill="var(--logo-bg,#1d3461)"/><path d="M93 50l6-4M95 58h7M93 66l6 4" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="110" cy="14" r="7" fill="#2e9e4f"/><circle cx="110" cy="31" r="7" fill="#f2b230"/><circle cx="110" cy="48" r="7" fill="#d9433b"/></symbol>
+ <symbol id="pmark" viewBox="0 0 28 28"><rect width="28" height="28" rx="6"/><path d="M9 22V6h6.2c3.4 0 5.6 2 5.6 5s-2.2 5-5.6 5H12.6v6z" fill="#fff"/><path d="M12.6 9v4.3h2.4c1.4 0 2.3-.8 2.3-2.15S16.4 9 15 9z" fill="currentColor"/></symbol>
+</svg>
+<style>
+.stage{min-height:100%;display:flex;align-items:center;justify-content:center;gap:60px;padding:32px 16px;flex-wrap:wrap}
+.pitch{color:#fff;max-width:320px;--logo-bg:#1d3461}
+.pitch svg{width:170px;height:128px;color:#fff;--logo-bg:#20396a}
+.pitch h2{margin:6px 0 0;font-size:44px;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.pitch p{font-size:17px;opacity:.88;margin:12px 0 0}
+.pitch small{display:block;margin-top:16px;font-size:13px;opacity:.65}
+.phone{width:390px;height:844px;border-radius:54px;background:#0b0f19;padding:12px;box-shadow:0 30px 60px rgba(0,0,0,.4);flex:none}
+.screen{position:relative;width:100%;height:100%;border-radius:43px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.sbar{height:48px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 6px;font-weight:600;font-size:15px;flex:none;background:var(--navy);color:#fff;position:relative;z-index:6}
+.island{position:absolute;left:50%;top:11px;width:122px;height:34px;border-radius:20px;background:#000;transform:translateX(-50%)}
+@media (max-width:520px){
+ body{background:var(--navy)}
+ .stage{padding:0;display:block}
+ .pitch{display:none}
+ .phone{width:100%;height:100svh;border-radius:0;padding:0;box-shadow:none;background:#fff}
+ .screen{border-radius:0}
+ .sbar{height:env(safe-area-inset-top,0px);padding:0}
+ .sbar>*{display:none}
+}
+</style>
+<div class="stage">
+ <div class="pitch"><svg aria-hidden="true"><use href="#logo"/></svg><h2>Mon Parc</h2><p>Trouvez une place libre sur le campus en quelques secondes.</p><small>Prototype interactif. Données fictives.</small></div>
+ <div class="phone"><div class="screen" id="app">
+  <div class="sbar"><span>9:41</span><span class="island"></span><svg width="68" height="13" viewBox="0 0 70 13"><g fill="#fff"><rect x="0" y="8" width="3" height="5" rx="1"/><rect x="5" y="6" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="13" rx="1"/><path d="M30 4.5a9 9 0 0 1 12 0l-1.4 1.5a7 7 0 0 0-9.2 0zM33 7.6a4.6 4.6 0 0 1 6 0L36 11z"/><rect x="47" y="1" width="21" height="11" rx="3" fill="none" stroke="#fff" stroke-width="1.2"/><rect x="49" y="3" width="15" height="7" rx="1.5"/></g></svg></div>
+<style>
+.splash{position:absolute;inset:0;z-index:40;background:var(--navy);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s ease;--logo-bg:#1d3461}
+.splash.off{opacity:0;pointer-events:none}
+.splash .lg{width:210px;height:158px;color:#fff}
+.splash h1{font-size:46px;font-weight:800;margin:8px 0 0;letter-spacing:-.02em}
+.splash .castle{position:absolute;bottom:70px;left:50%;transform:translateX(-50%);width:260px;height:80px}
+.splash .bar{position:absolute;bottom:26px;width:130px;height:5px;border-radius:3px;background:rgba(255,255,255,.7)}
+.hdr{background:var(--navy);color:#fff;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;padding:2px 8px 12px;flex:none}
+.hdr h1{margin:0;font-size:20px;font-weight:700;text-align:center}
+.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:12px}
+.ib svg{width:24px;height:24px}
+.view{flex:1;display:none;flex-direction:column;overflow:auto;background:var(--navy)}
+.panel{background:#fff;border-radius:18px;margin:2px 10px 10px;overflow:hidden}
+.view.on{display:flex}
+</style>
+  <div class="splash" id="splash" role="button" aria-label="Ouvrir Mon Parc">
+   <svg class="lg" aria-hidden="true"><use href="#logo"/></svg><h1>Mon Parc</h1>
+   <svg class="castle" viewBox="0 0 260 80" aria-hidden="true"><g fill="#fff" opacity=".9"><circle cx="30" cy="48" r="16"/><rect x="28" y="56" width="4" height="22"/><circle cx="230" cy="48" r="16"/><rect x="228" y="56" width="4" height="22"/><path d="M60 78V46h20v-8h8v8h12V30h-4V18h6v4h5v-4h6v4h5v-4h6v12h-4v16h12v-8h8v8h20v32z"/></g><g fill="#1d3461"><rect x="68" y="54" width="6" height="8"/><rect x="86" y="54" width="6" height="8"/><rect x="166" y="54" width="6" height="8"/><rect x="186" y="54" width="6" height="8"/><path d="M124 78V62a6 6 0 0 1 12 0v16z"/><rect x="126" y="34" width="8" height="10" rx="4"/></g><rect x="0" y="77" width="260" height="3" fill="#fff" opacity=".9"/></svg>
+   <span class="bar"></span>
+  </div>
+<style>
+.map{position:relative;flex:1;min-height:320px;background:#e8ede4;overflow:hidden}
+.map>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#fff;border-radius:999px;padding:6px 14px;display:flex;gap:14px;font-size:12px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.12);white-space:nowrap;z-index:2}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--c);vertical-align:0}
+.fab{position:absolute;right:12px;width:42px;height:42px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15);display:grid;place-items:center;z-index:2}
+.fab svg{width:20px;height:20px}
+.near{position:absolute;left:10px;right:10px;bottom:10px;background:#fff;border-radius:16px;box-shadow:0 4px 16px rgba(0,0,0,.15);display:flex;align-items:center;gap:12px;padding:10px 12px;z-index:2;width:auto}
+.near svg.pm{width:34px;height:34px;flex:none}
+.near b{display:block;font-size:15px}
+.near span{font-size:13px;color:var(--mut)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.mk{cursor:pointer}
+</style>
+  <section class="view on" id="v-carte">
+   <div class="hdr"><button class="ib" id="menu" aria-label="Liste des parkings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><h1>Mon Parc</h1><button class="ib" data-go="parametres" aria-label="Profil"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="11"/><circle cx="12" cy="9.5" r="3.6" fill="#1d3461"/><path d="M5.5 18.5c1.4-2.6 3.8-3.9 6.5-3.9s5.1 1.3 6.5 3.9" fill="#1d3461"/></svg></button></div>
+   <div class="map" id="map"><svg id="mapsvg" viewBox="0 70 370 420" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="legend"><span style="--c:var(--ok)">Disponible</span><span style="--c:var(--mid)">Limité</span><span style="--c:var(--full)">Complet</span></div>
+    <button class="fab" style="bottom:136px" id="loc" aria-label="Ma position"><svg viewBox="0 0 24 24" fill="none" stroke="#1d3461" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg></button>
+    <button class="fab" style="bottom:84px" id="nav" aria-label="Itinéraire"><svg viewBox="0 0 24 24" fill="none" stroke="#1d3461" stroke-width="2" stroke-linejoin="round"><path d="M21 3 3 10.5l7.5 3 3 7.5z"/></svg></button>
+    <button class="near" id="near"></button>
+   </div>
+  </section>
+<style>
+.sheet{position:absolute;left:0;right:0;bottom:84px;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.18);padding:10px 18px 18px;transform:translateY(130%);transition:transform .3s ease;z-index:20}
+.sheet.on{transform:none}
+.grab{width:40px;height:5px;border-radius:3px;background:#d1d5db;margin:0 auto 10px}
+.sh{display:flex;gap:12px;align-items:center}
+.sh svg.pm{width:46px;height:46px;flex:none}
+.sh h2{margin:0;font-size:18px;font-weight:700}
+.sh .st{font-size:13px;color:var(--mut)}
+.x{margin-left:auto;width:32px;height:32px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none;align-self:flex-start}
+.occ{display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin:16px 0 6px}
+.meter{height:10px;border-radius:5px;background:#e8ebf0;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:5px}
+.rows{margin:14px 0 6px}
+.rows div{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.rows div:first-child{border-top:0}
+.rows svg{width:20px;height:20px;flex:none}
+.btn{width:100%;min-height:48px;border-radius:14px;background:var(--navy);color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px}
+.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.btn svg{width:18px;height:18px}
+.toast{position:absolute;left:14px;right:14px;top:60px;background:var(--ink);color:#fff;border-radius:16px;padding:12px 14px;font-size:14px;z-index:50;transform:translateY(-220px);visibility:hidden;transition:transform .3s ease,visibility .3s}
+.toast.on{transform:none;visibility:visible}
+</style>
+  <div class="sheet" id="sheet" role="dialog" aria-label="Détail du parking"><div class="grab"></div><div id="sb"></div></div>
+  <div class="toast" id="toast" role="status"></div>
+<style>
+.list{padding:2px 12px 6px}
+.lrow{width:100%;display:flex;align-items:center;gap:12px;padding:12px 6px;border-bottom:1px solid var(--line);min-height:60px}
+.lrow svg.pm{width:30px;height:30px;flex:none}
+.lrow b{display:block;font-size:15px;font-weight:600}
+.lrow span{font-size:13px;color:var(--mut)}
+.chev{margin-left:auto;display:flex;align-items:center;gap:8px;color:#9aa1ad;flex:none}
+.search{margin:12px 14px 4px;display:none}
+.search.on{display:block}
+.search input{width:100%;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--soft);padding:0 14px;font:inherit;font-size:16px}
+</style>
+  <section class="view" id="v-parkings">
+   <div class="hdr"><button class="ib" data-go="carte" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Parkings</h1><button class="ib" id="sbtn" aria-label="Rechercher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button></div>
+   <div class="panel"><div class="search" id="search"><input id="q" type="search" placeholder="Rechercher un parking" aria-label="Rechercher un parking"></div>
+   <div class="list" id="plist"></div></div>
+  </section>
+<style>
+.pad{padding:14px}
+.cur{background:#24407a;border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:18px;padding:14px;display:flex;align-items:center;gap:14px;width:100%}
+.cur svg{width:34px;height:34px;flex:none}
+.cur b{display:block;font-size:15px}
+.cur span{font-size:13px;opacity:.8}
+.timer{margin-top:10px;background:#fff;border-radius:18px;padding:14px}
+.timer .lb{font-size:13px;color:var(--mut);display:flex;gap:8px;align-items:center}
+.timer .t{display:flex;align-items:center;justify-content:space-between;margin:6px 0 12px}
+.timer .t b{font-size:34px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ring{width:46px;height:46px}
+.empty{text-align:center;padding:30px 10px;color:#c9d4e8;background:transparent}
+.empty b{display:block;color:#fff;font-size:18px;margin-bottom:6px}
+</style>
+  <section class="view" id="v-session">
+   <div class="hdr"><span></span><h1>Mon Parking</h1><span></span></div>
+   <div class="pad" id="sess" style="padding:2px 10px 10px"></div>
+  </section>
+<style>
+.nrow{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;padding:14px 4px;border-bottom:1px solid var(--line)}
+.nrow i{width:10px;height:10px;border-radius:50%;margin-top:6px}
+.nrow b{font-size:15px;font-weight:600}
+.nrow p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.nrow time{font-size:12px;color:var(--mut);white-space:nowrap}
+.srow{width:100%;display:flex;align-items:center;gap:14px;padding:14px 6px;border-bottom:1px solid var(--line);font-size:15px;min-height:54px}
+.srow svg{width:22px;height:22px;flex:none}
+.srow .c{margin-left:auto;color:#9aa1ad}
+.sw{margin-left:auto;width:50px;height:30px;border-radius:15px;background:#d6dae2;position:relative;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.sw.on{background:var(--ok)}
+.sw.on::after{transform:translateX(20px)}
+.ver{text-align:center;font-size:12px;color:var(--mut);margin:18px 0}
+</style>
+  <section class="view" id="v-notif">
+   <div class="hdr"><span class="ib"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zM10 19a2 2 0 0 0 4 0z"/></svg></span><h1>Notifications</h1><span></span></div>
+   <div class="panel"><div class="list" id="nlist"></div></div>
+  </section>
+<style>
+.pro{margin:2px 10px 10px;border-radius:18px;background:linear-gradient(135deg,#f2b230,#f7cf6b);color:#1d2a44;padding:14px 16px;display:flex;align-items:center;gap:12px;width:calc(100% - 20px)}
+.pro b{display:block;font-size:16px}
+.pro span{font-size:13px}
+.pro .st{font-size:24px;line-height:1}
+.plans{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:12px}
+.plan{border:2px solid var(--line);border-radius:16px;padding:12px;text-align:left}
+.plan.on{border-color:var(--navy);background:#f1f4fa}
+.plan small{display:block;font-size:12px;color:var(--mut)}
+.plan b{display:block;font-size:22px;font-weight:800;white-space:nowrap}
+.save{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:var(--ok);border-radius:6px;padding:1px 6px;margin-bottom:4px}
+.cmp{margin:0 12px 6px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.cmp div{display:grid;grid-template-columns:minmax(0,1fr) 58px 58px;align-items:center;padding:8px 12px;border-top:1px solid var(--line);font-size:13.5px}
+.cmp div:first-child{border-top:0;background:var(--soft);font-weight:700;font-size:12px}
+.cmp span{text-align:center}
+.y{color:var(--ok);font-weight:800}.n{color:#c0c4cc}
+.lock{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:10px 12px;border-radius:12px;background:#fff7e3;border:1px solid #f4dc9c;font-size:14px;color:#6b4e00}
+.lock b{margin-left:auto;font-size:12px;background:var(--mid);color:#1d2a44;border-radius:6px;padding:2px 7px}
+.zones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.zones div{border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;font-size:12px;color:var(--mut)}
+.zones b{display:block;font-size:20px;font-weight:800}
+</style>
+  <section class="view" id="v-premium">
+   <div class="hdr"><button class="ib" data-go="parametres" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Mon Parc Premium</h1><span></span></div>
+   <div class="panel">
+    <div class="plans">
+     <button class="plan" data-p="m"><small>Mensuel</small><b>4,99 €</b><small>par mois</small></button>
+     <button class="plan on" data-p="a"><span class="save">−33 %</span><small>Annuel</small><b>29,99 €</b><small>par an</small></button>
+    </div>
+    <div class="cmp" id="cmp"></div>
+    <div style="padding:8px 12px 12px"><button class="btn" id="buy">Essayer 7 jours gratuits</button>
+     <p style="font-size:12px;color:var(--mut);text-align:center;margin:8px 0 0">Prototype : aucun paiement n'est effectué. Le personnel a Premium inclus.</p></div>
+   </div>
+  </section>
+  <section class="view" id="v-parametres">
+   <div class="hdr"><span></span><h1>Paramètres</h1><span></span></div>
+   <button class="pro" id="pro" data-go="premium"><span class="st">★</span><span><b id="protitle">Passer à Premium</b><span id="prosub">Prévisions, alertes, places par zone, sans publicité</span></span><span style="margin-left:auto;font-size:20px">›</span></button>
+   <div class="panel"><div class="list" id="slist"></div></div>
+   <p class="ver" style="color:#b8c4d9">Mon Parc · version 1.0 (prototype)</p>
+  </section>
+<style>
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--navy);padding:8px 6px 26px;flex:none;position:relative;z-index:25}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:rgba(255,255,255,.6);min-height:48px;justify-content:center;text-align:center}
+.tab.on{color:#fff}
+.tab.on svg{color:#7fb2ff}
+.tab svg{width:24px;height:24px}
+@media (max-width:520px){.tabs{padding-bottom:max(10px,env(safe-area-inset-bottom))}.sheet{bottom:calc(66px + env(safe-area-inset-bottom))}}
+</style>
+  <nav class="tabs" id="tabs">
+   <button class="tab on" data-v="carte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Carte</button>
+   <button class="tab" data-v="session"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 11l1.6-4.3A2.5 2.5 0 0 1 9 5h6a2.5 2.5 0 0 1 2.4 1.7L19 11a2 2 0 0 1 2 2v4h-2v2h-3v-2H8v2H5v-2H3v-4a2 2 0 0 1 2-2zm2.2 0h9.6l-1.2-3.4a1 1 0 0 0-.9-.6H9.3a1 1 0 0 0-.9.6zM7 15.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm10 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg>Mon Parking</button>
+   <button class="tab" data-v="notif"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zM10 19a2 2 0 0 0 4 0z"/></svg>Notifications</button>
+   <button class="tab" data-v="parametres"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.6 2l.5 2.6 1.6.7 2.2-1.5 2.3 2.3-1.5 2.2.7 1.6 2.6.5v3.2l-2.6.5-.7 1.6 1.5 2.2-2.3 2.3-2.2-1.5-1.6.7-.5 2.6h-3.2l-.5-2.6-1.6-.7-2.2 1.5-2.3-2.3 1.5-2.2-.7-1.6L2 13.6v-3.2l2.6-.5.7-1.6-1.5-2.2 2.3-2.3 2.2 1.5 1.6-.7.5-2.6zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/></svg>Paramètres</button>
+  </nav>
+ </div></div>
+</div>
+<script>
+{
+const C={ok:'#2e9e4f',mid:'#f2b230',full:'#d9433b'};
+const P=[
+ {id:'nord',n:'Parking Étudiants (Nord)',free:48,cap:120,x:250,y:150,walk:'À 2 min à pied',gate:'Entrée / Sortie',side:'Côté Nord du Campus'},
+ {id:'est',n:'Parking Étudiants (Est)',free:72,cap:120,x:300,y:330,walk:'À 4 min à pied',gate:'Entrée / Sortie',side:'Côté Est, près du Phoenix'},
+ {id:'sud',n:'Parking Étudiants (Sud)',free:0,cap:120,x:150,y:420,walk:'À 6 min à pied',gate:'Entrée / Sortie',side:'Côté Sud du Campus'},
+ {id:'main',n:'Parking Personnel (Main)',free:0,cap:80,x:90,y:180,walk:'À 3 min à pied',gate:'Entrée réservée',side:'Bâtiment principal'},
+ {id:'ouest',n:'Parking Personnel (Ouest)',free:60,cap:90,x:70,y:300,walk:'À 5 min à pied',gate:'Entrée réservée',side:'Côté Ouest du Campus'},
+ {id:'visit',n:'Parking Visiteurs',free:35,cap:60,x:318,y:215,walk:'À 4 min à pied',gate:'Entrée / Sortie',side:'Près de l\'accueil'},
+ {id:'sport',n:'Parking Sports',free:82,cap:150,x:262,y:415,walk:'À 8 min à pied',gate:'Entrée / Sortie',side:'Terrains de sport'},
+ {id:'biblio',n:'Parking Bibliothèque',free:0,cap:70,x:150,y:255,walk:'À 1 min à pied',gate:'Entrée / Sortie',side:'Derrière la bibliothèque'}
+];
+P.find(p=>p.id==='nord').lv='ok';P.find(p=>p.id==='est').lv='mid';P.find(p=>p.id==='sud').lv='full';P.find(p=>p.id==='main').lv='full';P.find(p=>p.id==='ouest').lv='mid';P.find(p=>p.id==='visit').lv='ok';P.find(p=>p.id==='sport').lv='ok';P.find(p=>p.id==='biblio').lv='full';
+const $=s=>document.querySelector(s);
+const pm=(lv,cls='pm')=>`<svg class="${cls}" style="color:${C[lv]}" aria-hidden="true"><use href="#pmark" fill="${C[lv]}"/></svg>`;
+const st=p=>p.free===0?`Complet • 0 / ${p.cap} places`:`${p.free} / ${p.cap} places disponibles`;
+function rng(s){return()=>(s=s*16807%2147483647)/2147483647}
+let route=null;
+function drawMap(){
+ const r=rng(11);let s=`<rect x="-200" y="-200" width="770" height="960" fill="#eef0ea"/>`;
+ s+=`<path d="M-40 40 C40 10 120 60 170 30 S250 -10 300 20 L300 70 C230 90 120 70 -40 110z" fill="#d3e6c7"/><ellipse cx="320" cy="470" rx="80" ry="45" fill="#d3e6c7"/><ellipse cx="20" cy="430" rx="55" ry="80" fill="#d3e6c7"/><ellipse cx="170" cy="330" rx="34" ry="22" fill="#d3e6c7"/>`;
+ let sts='',bl='';
+ s+=`<g transform="rotate(-9 185 280)">`;
+ const xs=[-60,0,55,115,175,240,300,360,420],ys=[-40,30,95,160,225,290,355,420,485,550];
+ for(let a=0;a<xs.length-1;a++)for(let b=0;b<ys.length-1;b++){const x0=xs[a]+6,y0=ys[b]+6,W=xs[a+1]-xs[a]-12,H=ys[b+1]-ys[b]-12;if(r()<.18)continue;const n=1+Math.floor(r()*3);for(let k=0;k<n;k++){const w=W*(.3+r()*.4),h=H*(.3+r()*.35);bl+=`<rect x="${(x0+r()*(W-w)).toFixed(1)}" y="${(y0+r()*(H-h)).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="#e3e0d8" stroke="#d2cec4" stroke-width=".8"/>`}}
+ xs.forEach(x=>{sts+=`<path d="M${x} -100V660"/>`});ys.forEach(y=>{sts+=`<path d="M-100 ${y}H520"/>`});
+ s+=`<g stroke="#d9dcd5" stroke-width="9" fill="none">${sts}</g><g stroke="#fff" stroke-width="6.5" fill="none">${sts}</g>${bl}</g>`;
+ s+=`<path d="M215 -40 C200 140 235 300 190 620" stroke="#d6d9d2" stroke-width="20" fill="none"/><path d="M215 -40 C200 140 235 300 190 620" stroke="#fff" stroke-width="16" fill="none"/><path d="M215 -40 C200 140 235 300 190 620" stroke="#f3d27a" stroke-width="1.6" stroke-dasharray="9 8" fill="none"/>
+ <g fill="#1d3461" font-size="11" font-weight="700"><path d="M262 96l8-16 8 16-8-4z"/><text x="282" y="94" paint-order="stroke" stroke="#eef0ea" stroke-width="3">Entrée Nord</text><text x="282" y="108" paint-order="stroke" stroke="#eef0ea" stroke-width="3">Campus</text><path d="M168 456l-14 6 14 6-3-6z" transform="rotate(-30 160 462)"/><text x="176" y="466" paint-order="stroke" stroke="#eef0ea" stroke-width="3">Entrée Sud</text><text x="176" y="480" paint-order="stroke" stroke="#eef0ea" stroke-width="3">Campus</text></g>`;
+ if(route){s+=`<path d="M205 300 C215 260 240 220 ${route.x} ${route.y+16}" stroke="#2f6fe8" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 11" fill="none"/>`}
+ s+=`<circle cx="205" cy="300" r="26" fill="#2f6fe8" opacity=".16"/><circle cx="205" cy="300" r="9" fill="#2f6fe8" stroke="#fff" stroke-width="3"/>`;
+ s+=P.map(p=>`<g class="mk" data-id="${p.id}" tabindex="0" role="button" aria-label="${p.n}, ${st(p)}" transform="translate(${p.x-14},${p.y-14})"><rect x="1.5" y="3" width="28" height="28" rx="7" fill="#000" opacity=".18"/><rect width="28" height="28" rx="7" fill="${C[p.lv]}" stroke="#fff" stroke-width="2.5"/><text x="14" y="20.5" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">P</text></g>`).join('');
+ $('#mapsvg').innerHTML=s;
+ const n=P[0];$('#near').innerHTML=`${pm(n.lv)}<div><b>${n.n}</b><span><i class="dot" style="background:${C[n.lv]}"></i>${st(n)}</span></div><svg style="margin-left:auto;width:18px;height:18px;flex:none" viewBox="0 0 24 24" fill="none" stroke="#9aa1ad" stroke-width="2.4" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg>`;
+}
+const ICO={pin:'<svg viewBox="0 0 24 24" fill="#1d3461"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>',car:'<svg viewBox="0 0 24 24" fill="#1d3461"><path d="M5 11l1.6-4.3A2.5 2.5 0 0 1 9 5h6a2.5 2.5 0 0 1 2.4 1.7L19 11a2 2 0 0 1 2 2v4h-2v2h-3v-2H8v2H5v-2H3v-4a2 2 0 0 1 2-2zm2.2 0h9.6l-1.2-3.4a1 1 0 0 0-.9-.6H9.3a1 1 0 0 0-.9.6z"/></svg>',nav:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 3 3 10.5l7.5 3 3 7.5z"/></svg>'};
+let cur=P[0];
+let premium=false;
+function zoneHtml(p){const a=Math.round(p.free*.45),b=Math.round(p.free*.35),c=p.free-a-b;return [['A',a],['B',b],['C',c]].map(z=>`<div><b style="color:${z[1]===0?'var(--full)':z[1]<6?'var(--mid)':'var(--ok)'}">${z[1]}</b>Zone ${z[0]}</div>`).join('')}
+function sheet(p){
+ cur=p;const o=Math.round((p.cap-p.free)/p.cap*100);
+ $('#sb').innerHTML=`<div class="sh">${pm(p.lv)}<div><h2>${p.n}</h2><div class="st"><i class="dot" style="background:${C[p.lv]}"></i>${st(p)}</div></div><button class="x" id="x" aria-label="Fermer">✕</button></div>
+ <div class="occ"><span>Taux d'occupation</span><span>${o} %</span></div><div class="meter"><i style="width:${o}%;background:${C[p.lv]}"></i></div>
+ ${premium?`<div class="zones">${zoneHtml(p)}</div>`:`<button class="lock" data-go="premium">🔒 Places libres par zone<b>Premium</b></button>`}<div class="rows"><div>${ICO.pin}<span>${p.walk}</span></div><div>${ICO.car}<span>${p.gate}<br><span style="color:var(--mut)">${p.side}</span></span></div></div>
+ <button class="btn" id="go">${ICO.nav}Obtenir un itinéraire</button>`;
+ $('#x').onclick=closeSheet;
+ $('#go').onclick=()=>{route=p;drawMap();closeSheet();toast(`Itinéraire vers ${p.n} : ${p.walk.toLowerCase()}.`)};
+  $('#sheet').classList.add('on');
+}
+function closeSheet(){$('#sheet').classList.remove('on')}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3000)}
+$('#mapsvg').addEventListener('click',e=>{const g=e.target.closest('.mk');if(g)sheet(P.find(p=>p.id===g.dataset.id))});
+$('#mapsvg').addEventListener('keydown',e=>{const g=e.target.closest('.mk');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sheet(P.find(p=>p.id===g.dataset.id))}});
+$('#near').onclick=()=>sheet(P[0]);
+$('#loc').onclick=()=>toast('Vous êtes ici : Campus Nord, près de la bibliothèque.');
+$('#nav').onclick=()=>sheet(P[0]);
+$('#menu').onclick=()=>show('parkings');
+function plist(f=''){
+ $('#plist').innerHTML=P.filter(p=>p.n.toLowerCase().includes(f.toLowerCase())).map(p=>`<button class="lrow" data-id="${p.id}">${pm(p.lv)}<div><b>${p.n}</b><span>${p.free===0?'Complet • 0 / '+p.cap+' places':p.free+' / '+p.cap+' places'}</span></div><span class="chev"><i class="dot" style="background:${C[p.lv]}"></i>›</span></button>`).join('')||'<p class="empty">Aucun parking trouvé.</p>';
+}
+$('#plist').addEventListener('click',e=>{const b=e.target.closest('.lrow');if(b){show('carte');sheet(P.find(p=>p.id===b.dataset.id))}});
+$('#sbtn').onclick=()=>{$('#search').classList.toggle('on');$('#q').focus()};
+$('#q').addEventListener('input',e=>plist(e.target.value));
+let session={p:P[0],start:Date.now()-72*60000,label:'14:32'};
+function fmtD(ms){const m=Math.floor(ms/60000);return Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m'}
+function hhmm(t){const d=new Date(t);return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')}
+function sess(){
+ if(!session){$('#sess').innerHTML=`<div class="empty"><b>Aucune session en cours</b>Votre prochaine session apparaîtra ici.</div><button class="btn" data-go="carte">Voir la carte</button>`;return}
+ const el=Date.now()-session.start,frac=(el/60000%60)/60;
+ $('#sess').innerHTML=`<button class="cur" id="cur">${ICO.car.replace('#1d3461','#fff')}<div><span>Actuellement garé à</span><b>${session.p.n}</b><span>Depuis ${session.label||hhmm(session.start)}</span></div><span style="margin-left:auto;font-size:22px">›</span></button>
+ <div class="timer"><div class="lb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Temps de stationnement</div>
+ <div class="t"><b>${fmtD(el)}</b><svg class="ring" viewBox="0 0 46 46"><circle cx="23" cy="23" r="19" fill="none" stroke="#e8ebf0" stroke-width="5"/><circle cx="23" cy="23" r="19" fill="none" stroke="#2f6fe8" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(frac*119.4).toFixed(1)} 119.4" transform="rotate(-90 23 23)"/></svg></div>
+ <button class="btn ghost" id="end">Finir la session de parking</button></div>`;
+ $('#end').onclick=()=>{session=null;sess();toast('Session terminée. Bonne journée !')};
+ $('#cur').onclick=()=>{show('carte');sheet(session.p)};
+}
+setInterval(()=>{if($('#v-session').classList.contains('on'))sess()},20000);
+const N=[['ok','Parking Étudiants (Nord)','Des places sont maintenant disponibles.','Il y a 2 min'],['full','Parking Personnel (Main)','Complet.','Il y a 12 min'],['mid','Parking Étudiants (Est)','Capacité faible.','Il y a 1 h']];
+$('#nlist').innerHTML=N.map(n=>`<div class="nrow"><i style="background:${C[n[0]]}"></i><div><b>${n[1]}</b><p>${n[2]}</p></div><time>${n[3]}</time></div>`).join('');
+const S=[['map','Préférences de carte'],['bell','Notifications'],['info','À propos de Mon Parc'],['help','Aide et assistance'],['out','Se déconnecter']];
+const SI={map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',bell:'<path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zM10 19a2 2 0 0 0 4 0"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17v.5"/>',out:'<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/>'};
+let notifOn=true;
+function slist(){
+ $('#slist').innerHTML=S.map(s=>`<button class="srow" data-k="${s[0]}"><svg viewBox="0 0 24 24" fill="none" stroke="#1d3461" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${SI[s[0]]}</svg>${s[1]}${s[0]==='bell'?`<span class="sw${notifOn?' on':''}" aria-hidden="true"></span>`:'<span class="c">›</span>'}</button>`).join('');
+}
+$('#slist').addEventListener('click',e=>{const b=e.target.closest('.srow');if(!b)return;const k=b.dataset.k;
+ if(k==='bell'){notifOn=!notifOn;slist();toast(notifOn?'Notifications activées.':'Notifications désactivées.')}
+ else if(k==='info')toast('Mon Parc aide les étudiants à trouver une place libre sur le campus, en temps réel.');
+ else if(k==='map')toast('Préférences de carte : affichage des parkings étudiants et du personnel.');
+ else if(k==='help')toast('Aide : contactez-nous depuis l\'application, nous répondons sous 24 h.');
+ else toast('Prototype : la déconnexion est désactivée.')});
+const views=['carte','session','notif','parametres','parkings','premium'];
+function show(v){if(!views.includes(v))v='carte';document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v||(v==='parkings'&&t.dataset.v==='carte')||(v==='premium'&&t.dataset.v==='parametres')));if(v!=='carte')closeSheet();if(v==='session')sess();if(v==='parkings')plist($('#q').value);if(v==='parametres')slist()}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-v],[data-go]');if(!t||!$('#app').contains(t))return;const v=t.dataset.v||t.dataset.go;show(v);try{history.replaceState(null,'','#'+v)}catch(_){}});
+const FE=[['Carte en temps réel',1],['Places libres par parking',1],['Places libres par zone',0],['Prévisions d\'affluence',0],['Alerte quand une place se libère',0],['Sans publicité',0]];
+$('#cmp').innerHTML=`<div><span style="text-align:left">Fonctionnalités</span><span>Gratuit</span><span>Premium</span></div>`+FE.map(f=>`<div><span style="text-align:left">${f[0]}</span><span class="${f[1]?'y':'n'}">${f[1]?'✓':'–'}</span><span class="y">✓</span></div>`).join('');
+let plan='a';
+document.querySelectorAll('.plan').forEach(b=>b.onclick=()=>{plan=b.dataset.p;document.querySelectorAll('.plan').forEach(x=>x.classList.toggle('on',x===b));$('#buy').textContent=premium?'Vous êtes Premium ✓':plan==='a'?'Essayer 7 jours gratuits':'S\'abonner : 4,99 € par mois'});
+$('#buy').onclick=()=>{if(premium)return;premium=true;$('#buy').textContent='Vous êtes Premium ✓';$('#protitle').textContent='Vous êtes Premium';$('#prosub').textContent='Toutes les fonctionnalités sont activées';toast('Bienvenue dans Mon Parc Premium ! Les places par zone sont maintenant visibles.')};
+const sp=$('#splash');const hideSplash=()=>sp.classList.add('off');sp.onclick=hideSplash;
+function routeHash(){const h=location.hash.slice(1);if(h==='splash')return;hideSplash();if(h==='detail'){show('carte');sheet(P[0])}else show(h||'carte')}
+window.addEventListener('hashchange',routeHash);
+drawMap();slist();plist();
+if(location.hash&&location.hash!=='#splash')routeHash();else if(location.hash!=='#splash')setTimeout(hideSplash,1600);
+}
+</script>
+</body>
+</html>
